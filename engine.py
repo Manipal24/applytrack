@@ -55,15 +55,20 @@ def update(sources,download):
             try:
                 batch=[normalize(p,x,now) for x in task.result()]
                 batch=[j for j in batch if j]
-                if not batch and prior:raise ValueError('Empty response')
+                if p[0]=='reports':
+                    fresh={j['id'] for j in batch}
+                    cutoff=(datetime.datetime.now(datetime.timezone.utc).date()-datetime.timedelta(days=13)).isoformat()
+                    batch.extend(j for j in prior.values() if j['id'] not in fresh and j['date']>=cutoff)
+                elif not batch and prior:raise ValueError('Empty response')
                 ok.append(key)
             except Exception as e:
                 print('Unavailable',key,type(e).__name__)
                 errors.append(key)
                 batch=prior.values()
             for j in batch:
-                if j['id'] in prior:j['seen']=prior[j['id']]['seen']
-                elif not prior and old:j['seen']=min(x['seen'] for x in old['jobs']) if old['jobs'] else now
+                if p[0]=='reports' and j['id'] in prior and j['date']>prior[j['id']]['date'] and j['role']!=prior[j['id']]['role']:j['seen']=now
+                elif j['id'] in prior:j['seen']=prior[j['id']]['seen']
+                elif not prior and old and key not in old.get('ok',[]):j['seen']=min(x['seen'] for x in old['jobs']) if old['jobs'] else now
                 jobs[j['id']]=j
     if not ok or not jobs:raise RuntimeError('No listings fetched')
     rows=sorted(jobs.values(),key=lambda j:(-j['seen'],j['company'],j['id']))

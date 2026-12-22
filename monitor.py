@@ -13,6 +13,9 @@ def sources():
     return list(dict.fromkeys((k,s) for line in Path('boards.txt').read_text().splitlines() if line.strip() and not line.startswith('#') for k,*rest in [line.split()] for s in rest))
 def download(pair):
     k,s=pair
+    if k=="reports":
+        from india import reports
+        return list(reports(s))
     assert re.fullmatch('[a-zA-Z0-9_-]+',s)
     out=[]
     def add(role,loc,url,desc='',date='',name=''):
