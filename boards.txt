@@ -67,3 +67,4 @@ smart ServiceNow
 smart Sutherland
 smart Synechron
 smart WesternDigital
+amazon india

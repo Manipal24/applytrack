@@ -23,12 +23,13 @@ def classify(data):
             c=0 if n==0 else 1 if n<5 else 2
             counts[c].update(tokens(j['role']));train[c]+=1
     size=len(set().union(*counts))
+    totals=[c.total()+size for c in counts]
     for j in data:
         j.pop('estimate',None)
         if j['years'] or min(train)<20:continue
         known=[w for w in tokens(j['role']) if sum(c[w] for c in counts)>=5]
         if not known:continue
-        scores=[sum(math.log((c[w]+1)/(c.total()+size)) for w in known) for c in counts]
+        scores=[sum(math.log((c[w]+1)/total) for w in known) for c,total in zip(counts,totals)]
         best=max(scores)
         if 1/sum(math.exp(x-best) for x in scores)>=.72:j['estimate']=scores.index(best)
     return train
@@ -62,6 +63,7 @@ def update(sources,download):
                 batch=prior.values()
             for j in batch:
                 if j['id'] in prior:j['seen']=prior[j['id']]['seen']
+                elif not prior and old:j['seen']=min(x['seen'] for x in old['jobs']) if old['jobs'] else now
                 jobs[j['id']]=j
     if not ok or not jobs:raise RuntimeError('No listings fetched')
     rows=sorted(jobs.values(),key=lambda j:(-j['seen'],j['company'],j['id']))

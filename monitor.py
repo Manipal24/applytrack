@@ -27,6 +27,15 @@ def download(pair):
     elif k=='ashby':
         for x in fetch(f'https://api.ashbyhq.com/posting-api/job-board/{s}')['jobs']:
             if x.get('isListed',True):add(x['title'],x.get('location'),x['jobUrl'],x.get('descriptionPlain'),x.get('publishedAt'))
+    elif k=='amazon' and s=='india':
+        for offset in range(0,300,100):
+            data=fetch(f'https://www.amazon.jobs/en/search.json?base_query=&loc_query=India&country=IND&offset={offset}&result_limit=100&sort=recent')
+            for x in data['jobs']:
+                if x.get('country_code')!='IND':continue
+                try:posted=dt.datetime.strptime(x['posted_date'],'%B %d, %Y').date().isoformat()
+                except (ValueError,KeyError,TypeError):posted=''
+                add(x['title'],x['location']+', India','https://www.amazon.jobs'+x['job_path'],str(x.get('basic_qualifications') or '')+' '+str(x.get('description') or ''),posted,'Amazon')
+            if len(data['jobs'])<100:break
     elif k=='smart':
         data=fetch(f'https://api.smartrecruiters.com/v1/companies/{s}/postings?limit=100')
         for x in data['content']:
