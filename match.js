@@ -1,5 +1,7 @@
 const india=/\b(india|ind|hyderabad|bengaluru|bangalore|gurugram|gurgaon|noida|delhi|mumbai|pune|chennai|kochi|ahmedabad|kolkata|jaipur|indore|trivandrum|coimbatore|mysore|chandigarh|visakhapatnam)\b/i
 export function match(j,f){
+ if(f.kind==='drive'&&!/\b(off[ -]?campus|(?:hiring|recruitment|virtual|campus|placement|career|graduate) drive|walk[ -]?in)\b/i.test(j.role))return false
+ if(f.kind==='reports'&&!j.source?.startsWith('reports:'))return false
  const remote=/\bremote\b/i.test(j.location+' '+j.role)
  const loc=j.location.toLowerCase().replaceAll('bangalore','bengaluru')
  if(f.location==='India'&&!india.test(loc))return false

@@ -12,7 +12,7 @@ def reports(key):
     for it in items:
         title=html.unescape(it.findtext('title','')).strip()
         url=it.findtext('link','')
-        if urlsplit(url).netloc!=host or not url.startswith('https://'):continue
+        if urlsplit(url).netloc not in (host,host.removeprefix('www.')) or not url.startswith('https://'):continue
         try:date=parsedate_to_datetime(it.findtext('pubDate')).date()
         except (ValueError,TypeError):continue
         if not 0<=(today-date).days<14:continue

@@ -40,17 +40,19 @@ function render(){
  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===mode))
  $('feed').innerHTML=list.slice(0,limit).map(j=>{
  const y=profile[j.id]?.y
+ const report=j.source.startsWith('reports:')
  let tags=[level(j),...j.skills.slice(0,5)]
+ if(report)tags.unshift('Unverified · '+new URL(j.url).hostname)
  if(j.score>.6)tags.push('Similar to your saves')
  if(feed.errors.includes(j.source))tags.push('Last known listing')
- return '<article><div class="job"><div class="logo">'+E(j.company.slice(0,2).toUpperCase())+'</div><div><h2>'+E(j.role)+'</h2><p>'+E(j.company)+' · '+E(j.location||'Check location')+'</p></div></div><div class="tags">'+tags.map(t=>'<span>'+E(t)+'</span>').join('')+'</div><div class="actions"><a class="apply" target="_blank" rel="noopener noreferrer" href="'+E(j.url)+'">View job ↗</a><button class="light" data-save="'+j.id+'">'+(y===1?'Unsave':'Save')+'</button><button class="plain" data-hide="'+j.id+'">'+(y===0?'Restore':'Hide')+'</button><small>'+E(j.date?'Posted '+j.date:'First seen '+new Date(j.seen*1000).toLocaleDateString())+'</small></div></article>'
+ return '<article><div class="job"><div class="logo">'+E(j.company.slice(0,2).toUpperCase())+'</div><div><h2>'+E(j.role)+'</h2><p>'+E(j.company)+' · '+E(j.location||'Check location')+'</p></div></div><div class="tags">'+tags.map(t=>'<span>'+E(t)+'</span>').join('')+'</div><div class="actions"><a class="apply" target="_blank" rel="noopener noreferrer" href="'+E(j.url)+'">'+(report?'Read report':'View job')+' ↗</a><button class="light" data-save="'+j.id+'">'+(y===1?'Unsave':'Save')+'</button><button class="plain" data-hide="'+j.id+'">'+(y===0?'Restore':'Hide')+'</button><small>'+E(j.date?'Posted '+j.date:'First seen '+new Date(j.seen*1000).toLocaleDateString())+'</small></div></article>'
  }).join('')||'<article><h2>'+(mode==='new'?'No new matches since your last visit':mode==='saved'?'Save a role to revisit it here':mode==='hidden'?'Nothing hidden':'No matching roles')+'</h2><p>Try a broader location or experience level. Saved and hidden roles only appear while in the feed.</p></article>'
  $('more').hidden=list.length<=limit
 }
 function alerts(){
  $('disable').hidden=!active
  $('enable').textContent=active?'Update alerts':'Enable notifications'
- $('status').textContent=active?'On · '+[active.company,active.query,active.location,active.level==='all'?'All levels':active.level+' yrs'].filter(Boolean).join(' · ')+'. Update to apply changed filters.':'Only new matches after you subscribe.'
+ $('status').textContent=active?'On · '+[active.kind==='drive'?'Drives':active.kind==='reports'?'India reports':'',active.company,active.query,active.location,active.level==='all'?'All levels':active.level+' yrs'].filter(Boolean).join(' · ')+'. Update to apply changed filters.':'Only new matches after you subscribe.'
 }
 async function load(){
  if(fetching)return
@@ -61,7 +63,7 @@ async function load(){
  let data=await response.json()
  if(feed&&data.time<=feed.time)return
  data.jobs=data.jobs.filter(j=>/^https:\/\//.test(j.url)&&/^[a-f0-9]+$/.test(j.id))
- const companies=[...new Set(data.jobs.map(j=>j.company))].sort()
+ const companies=[...new Set([...['TCS', 'Infosys', 'Wipro', 'Accenture', 'Cognizant', 'Capgemini'],...data.jobs.map(j=>j.company)])].sort()
  const chosen=feed?filters():read('prefs',{})
  feed=data
  if(!after)after=feed.time
@@ -69,7 +71,7 @@ async function load(){
  form.elements.company.innerHTML='<option value="">All companies</option>'+companies.map(c=>'<option>'+E(c)+'</option>').join('')
  for(const [k,v] of Object.entries(chosen)){const el=form.elements.namedItem(k);if(el){if(k==='strict')el.checked=v;else el.value=v}}
  $('stamp').textContent=(Date.now()/1000-feed.time>3600?'Delayed · ':'')+'Last check · '+new Date(feed.time*1000).toLocaleString()
- $('counts').textContent=fmt(data.jobs.length)+' listings · '+companies.length+' companies · '+data.ok.length+' boards checked'+(data.errors.length?' · '+data.errors.length+' unavailable':'')
+ $('counts').textContent=fmt(data.jobs.length)+' listings · '+new Set(data.jobs.map(j=>j.company)).size+' companies · '+data.ok.length+' sources checked'+(data.errors.length?' · '+data.errors.length+' unavailable':'')
  $('training').textContent='A Naive Bayes model learns level estimates from '+fmt(data.training.reduce((a,b)=>a+b,0))+' jobs with experience signals. These estimates can be wrong.'
  $('enable').disabled=false;render()
  }catch{$('stamp').textContent='Could not refresh. Try again shortly.'}finally{fetching=false;$('refresh').disabled=false}
