@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#105e55"><title>ApplyTrack · Job alerts</title>
+<link rel="manifest" href="./radar.webmanifest"><link rel="stylesheet" href="./radar.css">
+<header><div class="bar"><a class="brand" href="./radar.html"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#0f766e"/><path d="M8 18l6 6L26 10" fill="none" stroke="white" stroke-width="3"/></svg>ApplyTrack</a><a href="https://applytrack-resume-tools.springyreed512.chatgpt.site/mobile.html">My applications ↗</a></div></header>
+<main><div class="top"><div><small id="stamp" role="status">Checking company boards…</small><h1>Find your next role</h1><p id="counts">Loading openings</p></div><button id="refresh" class="light">Refresh listings</button></div>
+<div class="layout">
+<aside><form id="filters">
+<div class="line"><h2>Job preferences</h2><button type="reset" class="plain">Reset</button></div>
+<label>Role or skill<input name="query" maxlength="140" placeholder="Python, data analyst" type="search"></label><small>Separate alternatives with commas.</small>
+<label>Location<select name="location"><option>India or remote</option><option>India</option><option>Remote</option><option>Hyderabad</option><option>Bengaluru</option><option>Pune</option><option>Chennai</option><option>Mumbai</option><option>Gurugram</option><option>Noida</option><option>Worldwide</option></select></label>
+<label>Experience<select name="level"><option value="all">All levels</option><option value="0">0 · Fresher / Internship</option><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="4">4 years</option><option value="5">5 years</option><option value="5+">5+ years required</option></select></label>
+<label class="check"><input type="checkbox" name="strict">Exclude AI level estimates</label>
+<label>Company<select name="company"><option value="">All companies</option></select></label>
+<div class="alerts"><h3>New job alerts</h3><p>Get notified about new postings matching these filters. Your push subscription and preferences are stored for delivery. No resume required.</p>
+<button type="button" id="enable" disabled>Enable notifications</button><button type="button" id="disable" class="plain" hidden>Stop alerts</button><p id="status" role="status"></p>
+<small>iPhone users, add this page to your Home Screen and open it there first.</small></div></form>
+<details><summary>How matching works</summary><p id="training"></p><p>AI estimates use broad ranges. 1–4 years share a category. Check requirements before you apply. Saving and hiding roles trains a personal ranking model on this browser. It does not change alert filters.</p>
+<p>Checks are scheduled every 10 minutes. Timing depends on the job board, GitHub Actions and your device. Some boards show only their latest jobs. First seen is when we found a listing.</p><button class="plain" id="resetAI">Reset personal ranking</button></details></aside>
+<section><div class="tabs"><button data-mode="all" class="selected">For you</button><button data-mode="new">New</button><button data-mode="saved">Saved</button><button data-mode="hidden">Hidden</button></div>
+<div class="line"><h2 id="total"></h2><select id="sort" aria-label="Sort jobs"><option value="best">Best match</option><option value="time">Recently found</option></select></div><div id="feed"></div><button id="more" hidden>Load more roles</button></section></div></main>
+<output hidden></output><script type="module" src="./radar.js"></script></html>
